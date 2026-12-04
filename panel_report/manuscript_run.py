@@ -9,6 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from panel_report.manuscript_reads import GITHUB_TRIM_STEPS, HISTORICAL_TRIM_STEPS, ROOT, STRATEGIES, digest, save, table
+from absolve import fastq_workflow
 from absolve.report_workflow import complete_report
 from absolve.historical_maxi import configured_reference, reference, reference_key
 from absolve.settings import DATA, MANIFEST, PUBLIC, PUBLISHED, RUNS
@@ -133,7 +134,8 @@ def finish(config):
         receipt=dict(read_mode="manuscript",crispresso_version="2.2.13",trimmomatic_version="0.36",
                      jar_sha256=digest(cfg["jar"]),adapters_sha256=digest(cfg["adapters"]),
                      libraries=len(libs),targets=len(targets),input_config_sha256=digest(config),
-                     worker_sha256=digest(PANEL/"manuscript_reads.py"),model_sha256=digest(PANEL/"manuscript_model.R"))
+                     worker_sha256=digest(PANEL/"manuscript_reads.py"),
+                     fastq_workflow_sha256=digest(Path(fastq_workflow.__file__)),model_sha256=digest(PANEL/"manuscript_model.R"))
         if cfg.get("read_mode") == "historical":
             receipt.update(read_mode="historical", crispresso_version={"WT":"2.3.2","HiFi":"2.2.13","NoEP":"2.2.13"},
                            wt_fastp_version="0.24.1", wt_fastp_sha256=digest(Path(cfg["wt_runtime"]) / "bin/fastp"),
@@ -177,7 +179,7 @@ def finish(config):
     print(base / "results/report.md", flush=True)
 
 
-def submit(config, stages=("prepare","align","finish")):
+def submit(config, stages=(*fastq_workflow.READ_PHASES, "finish")):
     cfg=json.loads(config.read_text())
     workers=PANEL/"reads.sbatch"; dependency=None
     env=dict(os.environ,ABSOLVE_HOST_PYTHON=sys.executable)
@@ -197,7 +199,8 @@ def submit(config, stages=("prepare","align","finish")):
         print(f"{phase} job {dependency}",flush=True)
 
 
-def start(args, *, local, workers):
+def prepare_inputs(args, *, local, workers):
+    """Resolve the manifest, reference and runtime, then write a new run configuration."""
     if not local and shutil.which("sbatch") is None:
         raise RuntimeError("Load the Slurm submission environment or run within this allocation with --executor local --threads N.")
     manifest={}
@@ -282,17 +285,13 @@ def start(args, *, local, workers):
         base=Path(tempfile.mkdtemp(prefix="manuscript_reads_",dir=RUNS))
     config=base/"run.json";config.write_text(json.dumps(cfg,indent=2)+"\n")
     print("Manuscript run directory",base,flush=True)
-    if local:
-        run_local(config, len(libs), workers)
-    else:
-        submit(config)
+    return config, len(libs)
 
 
 def run_local(config, library_count, workers):
-    from panel_report.manuscript_reads import worker
-    for phase in ("prepare", "align"):
+    for phase in fastq_workflow.READ_PHASES:
         for index in range(library_count):
             print(f"{phase} library {index + 1}/{library_count}", flush=True)
-            worker(config, phase, index, threads=workers)
+            fastq_workflow.run_library_phase(config, phase, index, threads=workers)
     finish(config)
     print(config.parent / "results", flush=True)

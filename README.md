@@ -155,14 +155,16 @@ For a remote cluster, the tested setup used a site-provided MCP server with tool
 ### Agent architecture
 
 <p align="center">
-  <img src="docs/assets/agent-architecture.svg" width="660" alt="The chat clients use shared skills to run the analysis locally or on Slurm. The workflow connects sequencing and barcode inputs to editing and power estimates, a report, a figure and Excel data." />
+  <img src="docs/assets/agent-architecture.svg" width="660" alt="The workflow verifies paired FASTQs, trims both mates, assigns targets by tBC, aligns with CRISPResso2, counts indels under four strategies and generates a verified report." />
 </p>
 
-Supply R1 and R2 for each library. The manifest links each pair to its sample and records the file checksums. [Manifest template](examples/manifest.example.tsv)
+The default [FASTQ-to-counts workflow](absolve/fastq_workflow.py) runs the same steps for a single NoEP/HiFi pair and the full panel, locally or on Slurm. [D3734/T1 acceptance run](docs/d3734-t1-quick-start.md#fastq-to-counts-workflow-check)
 
-In the default workflow, Trimmomatic trims both mates and the target barcode (tBC) assigns each pair to a target. CRISPResso2 merges the mates with FLASH, aligns them to the amplicon and calls indels in the cut-site window. Within each sample and target, the plasmid barcode (pBC) identifies reads from the same family.
-
-The four strategies share the same alignments. The published annotation determines which pBCs qualify by default.
+1. **Prepare the inputs.** Match each library to its R1/R2 files, target references and pBC annotation. Check both FASTQ SHA-256 digests against the sample manifest before trimming. [Manifest template](examples/manifest.example.tsv)
+2. **Trim both mates.** Trimmomatic 0.36 removes adapters and applies the library's trimming rules. Both mates must survive.
+3. **Assign pairs to targets.** Read the target barcode (tBC) from R1, split the pairs by target and retain the plasmid barcode (pBC) in each pair's identifier.
+4. **Align and call indels.** For each target, paired-end CRISPResso2 2.2.13 merges reads with FLASH, aligns them to the amplicon and calls indels in the cut-site window.
+5. **Count four ways.** Group aligned reads by pBC within the library and target. From that same alignment, record the indel count and denominator for each strategy. The published annotation supplies the qualifying pBCs by default.
 
 | Strategy | What counts toward the indel rate |
 | --- | --- |

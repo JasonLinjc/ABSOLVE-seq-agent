@@ -88,8 +88,8 @@ def main():
         parser.error('The manuscript panel covers the entire submitted design.')
     if not args.manuscript_panel and not (args.donor and args.replicate):
         parser.error('Choose --donor and --replicate, or --manuscript-panel.')
-    from panel_report.manuscript_run import start
-    start(args, local=local, workers=workers)
+    from absolve.fastq_workflow import run_from_fastqs
+    run_from_fastqs(args, local=local, workers=workers)
 
 
 if __name__ == '__main__':

@@ -127,6 +127,19 @@ For identical detection-power estimates, use the same locked reporting environme
 
 At `1617_OT_0040_ALT`, Dedud+Dedup retained 11 indel-positive HiFi families out of 691 and zero out of 1,694 for NoEP, a difference of +1.59 percentage points.
 
+### FASTQ-to-counts workflow check
+
+The shared [FASTQ workflow](../absolve/fastq_workflow.py) ran from the four archived public FASTQs in a new output directory, using the published pBC annotation. The Slurm arrays independently processed the two libraries. For every target, the number of read pairs passed to alignment matched the tBC assignment record.
+
+| D3734/T1 library | Raw read pairs | Both mates survived trimming | Pairs assigned by tBC | Targets counted |
+| --- | ---: | ---: | ---: | ---: |
+| NoEP | 10,084,551 | 9,833,956 | 9,430,070 | 79 |
+| HiFi | 9,868,448 | 9,626,583 | 9,121,096 | 79 |
+
+Both the Slurm arrays (finish job `21814707`) and the local executor in a single allocation (job `21814861`) started from these FASTQs. All 316 paired rate and delta rows and all 632 library count rows matched the v0.2.0 acceptance files byte for byte. Both runs passed `pair-manuscript` and `power` verification.
+
+With the locked NumPy 1.26.4 environment, all 632 power estimates also matched the v0.2.0 baseline byte for byte. With the Slurm run's NumPy 2.5.5 reporting image, 11 power estimates differed by at most 0.9 percentage points. The 79 plotted data rows and all data cells in the paired Excel workbook matched the baseline in both runs.
+
 ## Node-local installation
 
 On Luminary, linking the environment on the shared filesystem was slow. The acceptance run installed the Linux packages in a compute allocation's scratch directory and ran the analysis in that allocation. The shared working directory held the FASTQs, reference index and final output.

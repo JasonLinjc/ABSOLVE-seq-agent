@@ -22,7 +22,7 @@ class HistoricalReadTests(unittest.TestCase):
             argv = ["paired.py", "--manuscript-panel", *mode]
             with self.subTest(mode=mode), patch.object(sys, "argv", argv), \
                     patch.dict(os.environ, {"ABSOLVE_HISTORICAL_MAXI_REFERENCE": "/maxi"}), \
-                    patch("panel_report.manuscript_run.start") as start:
+                    patch("absolve.fastq_workflow.run_from_fastqs") as start:
                 paired.main()
             args = start.call_args.args[0]
             self.assertEqual((args.read_mode, args.maxi_method, args.maxi_reference), expected)
