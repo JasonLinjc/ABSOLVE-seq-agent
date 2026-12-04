@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from panel_report.manuscript_reads import GITHUB_TRIM_STEPS, HISTORICAL_TRIM_STEPS, ROOT, STRATEGIES, digest, save, table
-from absolve.analysis_report import complete_report
+from absolve.report_workflow import complete_report
 from absolve.historical_maxi import configured_reference, reference, reference_key
 from absolve.settings import DATA, MANIFEST, PUBLIC, PUBLISHED, RUNS
 

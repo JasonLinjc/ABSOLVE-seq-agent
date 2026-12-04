@@ -29,7 +29,7 @@ class Figure3bTest(unittest.TestCase):
                 headings.extend([name + suffix for name in ("predicted-", "confLow-", "confHigh-",
                                 "asymPval-treat", "power0.01Treat", "power0.1Treat")])
             sheet.append(headings)
-            with (SKILL / "references/target_order.tsv").open() as stream:
+            with (Path(__file__).resolve().parents[1] / "absolve/target_order.tsv").open() as stream:
                 order = list(csv.DictReader(stream, delimiter="\t"))
             for target in reversed(order):
                 sheet.append([target["target"], .01, .02, .009, .04, .001, .6, .9,

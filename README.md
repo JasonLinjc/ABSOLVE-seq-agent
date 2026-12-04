@@ -173,6 +173,8 @@ The four strategies share the same alignments. The published annotation determin
 
 ## Study panel results
 
+After the model fit, the [reporting workflow](absolve/report_workflow.py) calculates detection power, draws the figure and exports its Excel source data, writes the report, then verifies the outputs before publishing them. Both chat and CLI runs use these steps.
+
 Open **`results/report.md`** inside your run directory. For each target, the model estimates indel rates for NoEP, WT and HiFi, weighting the three donors equally on the logit scale. Δ is the edited rate minus the NoEP rate, in percentage points.
 
 | File in `results/` | What it contains |

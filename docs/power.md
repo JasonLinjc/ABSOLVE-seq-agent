@@ -17,7 +17,9 @@ The PDF, PNG and Excel table under `figures/` show Dedud. The paired plot orders
 
 ## Verify a completed run
 
-Run `python verify_results.py power PATH/TO/RESULTS`. The check verifies input hashes, coverage, simulation counts, interval bounds, and the plotted effects and power against the run tables and workbook. The existing effect-table benchmarks and historical Figure 3b redraw profiles remain available separately.
+The end-to-end workflow runs power estimation automatically. For a power-only calculation in a directory containing the fitted panel and count tables, run `python -m absolve.power_analysis PATH/TO/RESULTS --panel`. This writes `power_estimates.tsv` and `power_provenance.json`.
+
+To check a completed report bundle, run `python verify_results.py power PATH/TO/RESULTS`. The check verifies input hashes, coverage, simulation counts, interval bounds, and the plotted effects and power against the run tables and workbook. The existing effect-table benchmarks and historical Figure 3b redraw profiles remain available separately.
 
 ## Study validation
 

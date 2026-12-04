@@ -1,12 +1,15 @@
 import csv
+from contextlib import ExitStack
 import json
 import subprocess
 import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock, call, patch
 
 from absolve.analysis_report import STRATEGIES, write_report
+from absolve.report_workflow import run_stages
 from verify_results import verify
 
 
@@ -19,6 +22,20 @@ def write_table(path, rows):
 
 class RunReportTest(unittest.TestCase):
     targets = ["1617_OT_0040_ALT"] + [f"target_{i}" for i in range(78)]
+
+    def test_workflow_verifies_after_writing_the_report(self):
+        stages = Mock()
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as patches:
+            folder = Path(tmp)
+            for module, name in (("absolve.power_analysis", "calculate"), ("absolve.result_figures", "render"),
+                                 ("absolve.analysis_report", "write_report"), ("verify_results", "verify_power")):
+                stages.attach_mock(patches.enter_context(patch(f"{module}.{name}")), name)
+            run_stages(folder, "manuscript", panel=True, run_config="run.json")
+            self.assertEqual(stages.mock_calls, [
+                call.calculate(folder, True), call.render(folder, True),
+                call.write_report(folder, "manuscript", panel=True, run_config="run.json"),
+                call.verify_power(folder),
+            ])
 
     def test_paired_report_counts_zero_denominators_and_checks_coverage(self):
         with tempfile.TemporaryDirectory() as tmp:

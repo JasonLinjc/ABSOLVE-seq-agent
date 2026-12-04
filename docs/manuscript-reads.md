@@ -51,6 +51,8 @@ Against the earlier full-panel run with the supplementary tables, the library co
 
 For exact simulation results across runs, use the same runtime. Within each tested runtime, adding the supplementary tables produced identical power tables. Between the locked Conda environment (NumPy 1.26.4) and the v0.2.0 release container (NumPy 2.5.5), 79 of 1,264 simulated power estimates differed, by at most 1.2 percentage points. One power cell in the Figure 3b source data changed from 32.6% in the container to 32.5% in Conda. The container reproduced the previous run's power table and plotted data byte for byte, and every Figure 3b data cell matched.
 
+The reporting workflow was also tested by refitting the same 8,216 saved counts on Luminary in the original locked Conda environment. All 632 contrast rows, 1,264 power rows, and 158 plotted records matched the FASTQ run byte for byte, as did the Figure 3b PDF and PNG. All 158 rows and 13 columns in the Excel data sheet matched cell for cell. The Notes sheet records the updated power provenance checksum after the source code change.
+
 ## Reproduce the submitted calls from the original FASTQs
 
 > I have all 26 libraries, their manifest and submitted Supplementary Tables 2–5. Check the historical software versions, reproduce the submitted tables and summarize agreement for WT and HiFi by strategy. Estimate power from my counts, draw Figure 3b from the fitted Dedud estimates and simulated power, and return the report, PDF and Excel source data.

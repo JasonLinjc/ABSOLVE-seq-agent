@@ -13,7 +13,7 @@ from uuid import uuid4
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from absolve.analysis_report import complete_report
+from absolve.report_workflow import complete_report
 from absolve.maxi_qc import PUBLISHED_SHA256, sha256
 from absolve.historical_maxi import rebuilt_labels, reference_key
 from absolve.target_identity import TargetIdentity, filtered_counts

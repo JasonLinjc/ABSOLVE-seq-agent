@@ -16,8 +16,7 @@ A completed panel analysis or saved-count refit automatically writes `figures/Fi
 ## Draw the submitted estimates
 
 ```bash
-plot=.agents/skills/absolve-seq-figures/scripts/manuscript_figures.py
-python "$plot" 3b --tables submitted-workbooks --out figures/3b-submitted
+python -m absolve.figure3b 3b --tables submitted-workbooks --out figures/3b-submitted
 python verify_results.py figure3b-submitted figures/3b-submitted
 ```
 
@@ -26,8 +25,7 @@ python verify_results.py figure3b-submitted figures/3b-submitted
 Refit the [26-library count table](historical-maxi.md#refit-existing-counts) or supply the directory containing its `panel_comparison.tsv` and `model_field_comparison.tsv`. Use a new output directory for each draw.
 
 ```bash
-plot=.agents/skills/absolve-seq-figures/scripts/manuscript_figures.py
-python "$plot" 3b --tables submitted-workbooks --results runs/panel-refit --out figures/3b-refit
+python -m absolve.figure3b 3b --tables submitted-workbooks --results runs/panel-refit --out figures/3b-refit
 python verify_results.py figure3b-refit figures/3b-refit
 ```
 

@@ -171,9 +171,6 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--panel", action="store_true")
     args = parser.parse_args()
-    from absolve.result_figures import render
-    from verify_results import verify_power
-    if any((args.folder / name).exists() for name in ("power_estimates.tsv", "power_provenance.json", "figures")):
-        parser.error("Power or figure outputs already exist. Use a new results directory.")
-    render(args.folder, calculate(args.folder, args.panel), args.panel)
-    verify_power(args.folder)
+    if any((args.folder / name).exists() for name in ("power_estimates.tsv", "power_provenance.json")):
+        parser.error("Power outputs already exist. Use a new results directory.")
+    calculate(args.folder, args.panel)

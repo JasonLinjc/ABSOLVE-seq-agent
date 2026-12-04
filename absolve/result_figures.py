@@ -1,7 +1,5 @@
 """Render a pair summary or manuscript Figure 3b with newly simulated power."""
 import csv
-import sys
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -9,11 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from openpyxl import Workbook
 
+from absolve import figure3b as manuscript
 from absolve.analysis_report import read_table
-
-FIGURE_SKILL = Path(__file__).resolve().parents[1] / ".agents/skills/absolve-seq-figures/scripts"
-sys.path.insert(0, str(FIGURE_SKILL))
-import manuscript_figures as manuscript
 
 
 def panel_figure(folder, power):
@@ -81,8 +76,10 @@ def pair_figure(folder, power):
     plt.close(fig)
 
 
-def render(folder, rows, panel):
-    power = {(r["target"], r["editor"], r["effect_pp"]): r["power"] for r in rows if r["strategy"] == "Dedud"}
+def render(folder, panel):
+    rows = read_table(folder / "power_estimates.tsv")
+    power = {(r["target"], r["editor"], float(r["effect_pp"])): float(r["power"]) if r["power"] else None
+             for r in rows if r["strategy"] == "Dedud"}
     if panel:
         panel_figure(folder, power)
     else:

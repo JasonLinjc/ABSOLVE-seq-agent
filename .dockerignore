@@ -3,6 +3,7 @@
 !/*.py
 !absolve/
 !absolve/*.py
+!absolve/target_order.tsv
 !tools/
 !tools/*.py
 !docs/
@@ -29,6 +30,3 @@
 !.agents/skills/absolve-seq-figures/scripts/
 !.agents/skills/absolve-seq-figures/scripts/*.py
 !.agents/skills/absolve-seq-figures/SKILL.md
-!.agents/skills/absolve-seq-figures/references/
-!.agents/skills/absolve-seq-figures/references/*.tsv
-!.agents/skills/absolve-seq-figures/references/*.md
